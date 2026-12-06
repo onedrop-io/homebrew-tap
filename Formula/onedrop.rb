@@ -1,25 +1,25 @@
 class Onedrop < Formula
   desc "A full-stack address for every git worktree, on this computer or on OneDrop"
   homepage "https://onedrop.io"
-  version "1.0.71"
+  version "1.0.72"
 
   base = "https://github.com/onedrop-io/onedrop/releases/download/desktop-v#{version}"
 
   on_macos do
     on_arm do
       url "#{base}/onedrop-aarch64-apple-darwin.tar.gz"
-      sha256 "88df5bd47182f74ef8dbb5212824fa24dcd11971672092e1c32915fcae3507da"
+      sha256 "4d9615c4cfd9f512e96ee005910a123fc9fc7268f74de6030292ae62b7658f90"
     end
     on_intel do
       url "#{base}/onedrop-x86_64-apple-darwin.tar.gz"
-      sha256 "28e145c45da5b8b292ac516846f1b0ca6a5cb1b18f139148e2854d5ccceb590e"
+      sha256 "869a80af425471438e5d6f47862bc9f993f496045ee91469046fe27649dcf16c"
     end
   end
 
   on_linux do
     on_intel do
       url "#{base}/onedrop-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "9d6ea65cc8751ee759c07343125ed61783eb80d5b575b396f07e865c7ce9c21d"
+      sha256 "32674da0e0b6603ef951538233b8e55f3960fd77606c30b12cd078763f2452c5"
     end
   end
 
