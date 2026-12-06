@@ -1,0 +1,50 @@
+name: update
+
+# Points Formula/onedrop.rb at the newest OneDrop desktop release, whose onedrop-<target>.tar.gz files hold the
+# `onedrop` command. The formula comes from onedrop-io/onedrop's desktop/cli/dist (onedrop.rb, filled in by
+# formula.sh), so it's changed there, not here. Releases are public, so this needs no secret: it reads the release's
+# version from desktop-latest's latest.json (where installed apps look) and commits with this repository's own token.
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fill in the formula for the newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(gh release download desktop-latest --repo onedrop-io/onedrop --pattern latest.json -O - | jq -r .version)
+          echo "Newest release: $version"
+
+          mkdir -p "$RUNNER_TEMP/dist" "$RUNNER_TEMP/archives"
+          for file in formula.sh onedrop.rb; do
+            curl -fsSL "https://raw.githubusercontent.com/onedrop-io/onedrop/main/desktop/cli/dist/$file" -o "$RUNNER_TEMP/dist/$file"
+          done
+          gh release download "desktop-v$version" --repo onedrop-io/onedrop --pattern 'onedrop-*.tar.gz' --dir "$RUNNER_TEMP/archives"
+
+          sh "$RUNNER_TEMP/dist/formula.sh" "$version" "$RUNNER_TEMP/archives" > Formula/onedrop.rb
+          ruby -c Formula/onedrop.rb > /dev/null
+
+          if git diff --quiet; then
+            echo "Already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "onedrop $version"
+          git push
