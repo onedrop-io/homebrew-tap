@@ -15,8 +15,13 @@ when your team needs to see it.
 cd ~/code/shop
 onedrop up                    # this worktree's copy, and its URL
 onedrop status                # every worktree's URL
-onedrop exec -- npm test      # run a command in this worktree's copy
+
+onedrop login                 # when your team needs to see it:
+onedrop link                  # the repository's worktrees now run on OneDrop
+onedrop url                   # a URL anyone on the project can open
 ```
+
+The same commands (`url`, `open`, `status`, `exec`, `shell`, `logs`) work either way.
 
 The first `onedrop up` offers to tell your coding agents (Claude Code, Codex, Cursor) how to use it, including writing
 `.onedrop/dev`, the script that starts your app. Start with the [guide](https://docs.onedrop.io/guides/local-worktrees).
